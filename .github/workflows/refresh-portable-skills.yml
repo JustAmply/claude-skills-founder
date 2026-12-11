@@ -1,0 +1,48 @@
+name: Refresh portable Founder skills
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: founder-portable-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'JustAmply/claude-skills-founder' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: codex/portable-founder-skills
+
+      - name: Fetch and verify portable skills
+        run: |
+          git fetch --no-tags --no-recurse-submodules --depth=1 \
+            https://github.com/emotixco/claude-skills-founder.git refs/heads/main
+          python3 scripts/refresh_portable.py FETCH_HEAD
+          python3 scripts/refresh_portable.py FETCH_HEAD --check
+
+      - name: Publish changes to the portable branch
+        run: |
+          git add -- skills UPSTREAM_COMMIT
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "Portable skills are already up to date."
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              git push --dry-run origin HEAD:refs/heads/codex/portable-founder-skills
+            fi
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Refresh portable Founder skills"
+          git push origin HEAD:refs/heads/codex/portable-founder-skills

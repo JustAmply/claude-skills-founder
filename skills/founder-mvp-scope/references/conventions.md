@@ -16,7 +16,7 @@ Before you start:
 
 When you finish:
 
-1. Save your output to the `founder/` file listed under "Saves to", replacing any earlier version. The first line of the file is a comment: `<!-- /founder:<skill-name> | YYYY-MM-DD | input: <the founder's input on one line> -->`.
+1. Save your output to the `founder/` file listed under "Saves to", replacing any earlier version. Use the output filename without `.md` as `<skill-name>` in the first-line comment: `<!-- /founder:<skill-name> | YYYY-MM-DD | input: <the founder's input on one line> -->`.
 2. Append any new facts the founder stated in this run to `founder/facts.md`. Only facts the founder gave you. Never your estimates.
 3. End your reply with the path you saved to and, at most, two other skills that would use this output next.
 

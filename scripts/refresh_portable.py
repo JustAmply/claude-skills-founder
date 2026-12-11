@@ -47,6 +47,12 @@ def portable_rules(text):
         'Save your output to the `founder/` file listed under "Saves to"',
         "conventions",
     )
+    text = replace_once(
+        text,
+        "The first line of the file is a comment:",
+        "Use the output filename without `.md` as `<skill-name>` in the first-line comment:",
+        "conventions",
+    )
     return text.replace(MIDDLE_DOT, "|")
 
 

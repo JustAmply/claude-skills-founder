@@ -13,12 +13,15 @@ The `skills` CLI stores the portable copy in `~/.agents/skills` and can link it 
 
 ## Upstream refresh
 
-[UPSTREAM_COMMIT](UPSTREAM_COMMIT) records the source revision. The **Refresh portable skills** workflow fetches upstream, regenerates the bundle, and commits changes to this branch. To reproduce a refresh locally, run from this repository:
+[UPSTREAM_COMMIT](UPSTREAM_COMMIT) records the source revision. Run these commands from a checkout of `codex/portable-founder-skills` to bring a new upstream revision into the fork:
 
 ```sh
 git fetch --no-tags https://github.com/emotixco/claude-skills-founder.git main
 python scripts/refresh_portable.py FETCH_HEAD
 python scripts/refresh_portable.py FETCH_HEAD --check
+git diff -- skills UPSTREAM_COMMIT
 ```
+
+Commit the regenerated `skills/` and `UPSTREAM_COMMIT` and push them to this branch. The next `npx skills update -g --source JustAmply/claude-skills-founder` can then pick up those changes.
 
 The MIT license and original attribution are included in every skill directory. See the [original repository](https://github.com/emotixco/claude-skills-founder) for the Claude Code plugin, examples, and evaluation history.

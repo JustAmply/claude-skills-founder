@@ -11,11 +11,11 @@ Use the founder's current request as input.
 
 Read the [shared conventions](references/conventions.md) relative to this skill file and follow them.
 
-- Reads: `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/validate-idea.md`
+- Reads: `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/validate-idea.md`, `founder/evidence.md`
 - Needs: the product, and the assumptions the founder is least sure about
 - Saves to: `founder/user-interviews.md`
 
-If `founder/validate-idea.md` or `founder/product-brief.md` lists risky assumptions, test those first.
+If `founder/validate-idea.md` or `founder/product-brief.md` lists risky assumptions, test those first. If `founder/evidence.md` exists, start with the ones it marks untested or mixed.
 
 ## Instructions
 
@@ -25,6 +25,9 @@ Identify the top 3 assumptions this interview needs to test. For each:
 - The assumption, stated as a testable hypothesis
 - What a "confirmed" answer looks like
 - What a "rejected" answer looks like
+- The count that settles it, set now: for example, confirmed if 5 of 8 describe paying for a workaround, rejected if fewer than 3 do
+
+Read [evidence ledger rules](references/evidence-ledger.md) and add each hypothesis that isn't in `founder/evidence.md` yet, as untested.
 
 ### 2. Screening criteria
 
@@ -76,6 +79,7 @@ After 5-8 interviews:
 - **Pattern table:** a simple table to track answers across interviews
 - **Signal vs. noise:** how to tell a real pattern from one vocal outlier
 - **Decision criteria:** when you have enough to decide build, pivot, or kill
+- **Next step:** paste the notes into `founder-evidence`, which grades them against the counts set in section 1
 
 ### 5. Red flags cheat sheet
 

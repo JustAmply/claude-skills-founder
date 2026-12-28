@@ -7,6 +7,7 @@ Each Founder skill reads this file before it starts. When a skill's own instruct
 Skills share context through a `founder/` folder at the root of the current project.
 
 - `founder/facts.md` holds facts the founder stated: stage, metrics, team, prices, the raise, dates. One fact per line, with the date it was recorded and the skill that recorded it.
+- `founder/evidence.md` is the evidence ledger: what the founder believed, the result that would settle it, and what happened. Skills add to it and never replace it. Read the [evidence ledger rules](evidence-ledger.md) before you write to it.
 - Every other file is the latest output of one skill, named after it: `founder/pricing-strategy.md`, `founder/pitch-deck.md`, and so on.
 
 Before you start:
@@ -16,7 +17,7 @@ Before you start:
 
 When you finish:
 
-1. Save your output to the `founder/` file listed under "Saves to", replacing any earlier version. Use the output filename without `.md` as `<skill-name>` in the first-line comment: `<!-- /founder:<skill-name> | YYYY-MM-DD | input: <the founder's input on one line> -->`.
+1. Save your output to the `founder/` file listed under "Saves to", replacing any earlier version except for the append-only `founder/evidence.md`. Use the output filename without `.md` as `<skill-name>` in the first-line comment: `<!-- /founder:<skill-name> | YYYY-MM-DD | input: <the founder's input on one line> -->`.
 2. Append any new facts the founder stated in this run to `founder/facts.md`. Only facts the founder gave you. Never your estimates.
 3. End your reply with the path you saved to and, at most, two other skills that would use this output next.
 

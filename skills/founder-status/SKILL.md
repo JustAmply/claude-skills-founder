@@ -27,7 +27,7 @@ Open with a single sentence that says what this company is and where it stands, 
 
 ### 2. What is written down
 
-A table, one row per saved skill output in `founder/`, newest first. `founder/facts.md` is not a row here; section 3 covers it.
+A table, one row per saved skill output in `founder/`, newest first. `founder/facts.md` and `founder/evidence.md` are not rows here; section 3 covers them.
 
 | Work | Decided | Age | The headline |
 |------|---------|-----|--------------|
@@ -43,6 +43,8 @@ List what `founder/facts.md` holds, grouped as the founder would think of them: 
 
 Then, separately, list anything the folder treats as an open question, including the "Open questions" section of `facts.md` and any bracketed placeholder left in a saved file. A placeholder is a question the company has not answered yet, so name the file it sits in.
 
+If `founder/evidence.md` exists, add one line with the count of assumptions confirmed, refuted, mixed and untested, then name each refuted one with its date.
+
 ### 4. What has gone stale
 
 Flag each of these, with the file and the date:
@@ -50,6 +52,7 @@ Flag each of these, with the file and the date:
 - Any competitor price, funding figure or market number older than 30 days, because the conventions tell the next skill to re-check those
 - Any metric or target whose date has passed
 - Any file older than the newest file by more than 30 days, since the later work may have moved past it
+- Any saved file that still rests on an assumption the ledger marks refuted. Name the assumption and the skill to run again
 - Any place where two files state different numbers for the same thing. Quote both and say which file is newer
 
 If nothing is stale, say so in one line rather than padding the section.

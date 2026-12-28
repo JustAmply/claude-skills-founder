@@ -11,7 +11,7 @@ Use the founder's current request as input.
 
 Read the [shared conventions](references/conventions.md) relative to this skill file and follow them.
 
-- Reads: `founder/facts.md`, `founder/product-brief.md`, `founder/competitor-matrix.md`
+- Reads: `founder/facts.md`, `founder/product-brief.md`, `founder/competitor-matrix.md`, `founder/evidence.md`
 - Needs: the idea, and who it's for
 - Saves to: `founder/validate-idea.md`
 
@@ -78,8 +78,12 @@ If the input says nothing about the founder, score founder fit as "?" and ask ab
 Recommend 3 specific experiments to run before writing any code. For each:
 - What to test (one specific assumption)
 - How to test it (exact steps, not "talk to users")
-- Success criteria (a specific number or outcome)
+- Success criteria: a pass mark and a fail mark, both as numbers, such as "8 of 20 pay" and "fewer than 4 of 20 pay"
 - Time and cost (under 2 weeks and under $200)
+
+Then read [evidence ledger rules](references/evidence-ledger.md) and add the 3 assumptions to `founder/evidence.md` as untested, so the marks are on record before the results are. Tell the founder to run `founder-evidence` when the results are in.
+
+If the ledger already holds results, use them: score the idea on what happened, and don't propose a test that was already run.
 
 ### 5. The honest verdict
 

@@ -1,6 +1,6 @@
 # Founder Skills for coding agents
 
-Portable Agent Skills generated from [Emotix's Founder skills](https://github.com/emotixco/claude-skills-founder). The 14 skills cover idea validation, competitor research, pricing, launch planning, fundraising, and related startup work. Use names such as `founder-validate-idea`, `founder-pricing-strategy`, and `founder-status`.
+Portable Agent Skills generated from [Emotix's Founder skills](https://github.com/emotixco/claude-skills-founder). The skills cover idea validation, evidence tracking, competitor research, pricing, launch planning, fundraising, and related startup work. Use names such as `founder-validate-idea`, `founder-pricing-strategy`, and `founder-status`.
 
 ## Install and update
 
@@ -9,7 +9,7 @@ npx skills add 'JustAmply/claude-skills-founder/skills#codex/portable-founder-sk
 npx skills update -g --source JustAmply/claude-skills-founder
 ```
 
-The `skills` CLI stores the portable copy in `~/.agents/skills` and can link it into harnesses that use a separate skill directory. Each skill ships its own conventions file. Skills share project notes under `founder/`, including notes created by the original Claude Code plugin.
+The `skills` CLI stores the portable copy in `~/.agents/skills` and can link it into harnesses that use a separate skill directory. Each skill ships its own conventions and evidence ledger rules. Skills share project notes under `founder/`, including notes created by the original Claude Code plugin.
 
 ## Upstream refresh
 

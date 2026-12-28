@@ -10,7 +10,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 MIDDLE_DOT = "\N{MIDDLE DOT}"
-RESOURCE_FILES = ("SKILL.md", "LICENSE.txt", "references/conventions.md")
+LEDGER = "references/evidence-ledger.md"
+RESOURCE_FILES = ("SKILL.md", "LICENSE.txt", "references/conventions.md", LEDGER)
 
 
 def git(*args):
@@ -18,7 +19,7 @@ def git(*args):
 
 
 def git_blobs(revision):
-    paths = ("plugin/skills", "plugin/shared/conventions.md", "plugin/LICENSE.txt")
+    paths = ("plugin/skills", "plugin/shared", "plugin/LICENSE.txt")
     files = {}
     for entry in git("ls-tree", "-r", "-z", revision, "--", *paths).split("\0"):
         if not entry:
@@ -28,7 +29,7 @@ def git_blobs(revision):
         if (mode, kind) != ("100644", "blob"):
             raise ValueError(f"{path}: expected a regular, non-executable Git file")
         files[path] = git("cat-file", "blob", oid)
-    if any(path not in files for path in paths[1:]):
+    if any(path not in files for path in ("plugin/shared/conventions.md", "plugin/LICENSE.txt")):
         raise ValueError("Upstream is missing the shared conventions or license")
     return files
 
@@ -39,7 +40,22 @@ def replace_once(text, old, new, source):
     return text.replace(old, new)
 
 
-def portable_rules(text):
+def portable_rules(text, has_ledger):
+    if has_ledger:
+        text = replace_once(
+            text,
+            "Read `shared/evidence-ledger.md` in this plugin",
+            "Read the [evidence ledger rules](evidence-ledger.md)",
+            "conventions",
+        )
+        text = replace_once(
+            text,
+            "replacing any earlier version",
+            "replacing any earlier version except for the append-only `founder/evidence.md`",
+            "conventions",
+        )
+    elif "evidence-ledger.md" in text:
+        raise ValueError("Missing upstream evidence ledger")
     text = replace_once(text, "Each skill in this plugin", "Each Founder skill", "conventions")
     text = replace_once(
         text,
@@ -56,7 +72,7 @@ def portable_rules(text):
     return text.replace(MIDDLE_DOT, "|")
 
 
-def portable_skill(text, name):
+def portable_skill(text, name, has_ledger):
     if not text.startswith("---\n"):
         raise ValueError(f"{name}: missing frontmatter")
     metadata, separator, body = text[4:].partition("\n---\n")
@@ -72,20 +88,35 @@ def portable_skill(text, name):
         raise ValueError(f"{name}: invalid name or description")
 
     body = replace_once(body, "Input: $ARGUMENTS", "Use the founder's current request as input.", name)
-    body = replace_once(
-        body,
-        "Read `${CLAUDE_PLUGIN_ROOT}/shared/conventions.md` and follow it",
-        "Read the [shared conventions](references/conventions.md) relative to this skill file and follow them",
-        name,
-    )
+    conventions = "`${CLAUDE_PLUGIN_ROOT}/shared/conventions.md`"
+    link = "[shared conventions](references/conventions.md)"
+    if has_ledger:
+        body = body.replace(
+            "`${CLAUDE_PLUGIN_ROOT}/shared/evidence-ledger.md`",
+            f"[evidence ledger rules]({LEDGER})",
+        )
+    if name == "evidence":
+        ledger = f"[evidence ledger rules]({LEDGER})"
+        body = replace_once(body, f"Read {conventions} and {ledger} and follow both",
+                            f"Read the {link} and {ledger} and follow both", name)
+    else:
+        body = replace_once(body, f"Read {conventions} and follow it",
+                            f"Read the {link} relative to this skill file and follow them", name)
     body = re.sub(r"/founder:([a-z0-9-]+)", r"founder-\1", body).replace(MIDDLE_DOT, "|")
 
     expected_output = f"- Saves to: `founder/{name}.md`"
+    if name == "evidence":
+        expected_output += ", adding to it and never replacing it"
     if name == "status":
         expected_output = "- Saves to: nothing"
+        exception = (
+            "The saving steps in section 1 of the conventions do not apply here. Sections 3 and 4 do"
+            if "The saving steps in section 1" in body
+            else "Rule 4 of the conventions does not apply here. Rules 6 and 7 do"
+        )
         body = replace_once(
             body,
-            "Rule 4 of the conventions does not apply here. Rules 6 and 7 do: never invent a fact, a date or a number that is not in the folder.",
+            exception + ": never invent a fact, a date or a number that is not in the folder.",
             'Skip the "When you finish" steps in the shared conventions. '
             "Use only facts, dates, and numbers recorded in the folder. "
             "Read the date from the header comment in both older files with a middle dot separator and current files with a pipe.",
@@ -99,7 +130,10 @@ def portable_skill(text, name):
 
 def render(revision):
     blobs = git_blobs(revision)
-    rules = portable_rules(blobs.pop("plugin/shared/conventions.md"))
+    ledger = blobs.pop("plugin/shared/evidence-ledger.md", None)
+    if ledger is not None and not ledger.strip():
+        raise ValueError("Empty upstream evidence ledger")
+    rules = portable_rules(blobs.pop("plugin/shared/conventions.md"), ledger is not None)
     license_text = blobs.pop("plugin/LICENSE.txt")
     if not blobs:
         raise ValueError("No upstream skills found")
@@ -114,11 +148,13 @@ def render(revision):
         directory = Path("skills") / ("founder-" + name)
         files.update(
             {
-                directory / "SKILL.md": portable_skill(text, name),
+                directory / "SKILL.md": portable_skill(text, name, ledger is not None),
                 directory / "references/conventions.md": rules,
                 directory / "LICENSE.txt": license_text,
             }
         )
+        if ledger is not None:
+            files[directory / LEDGER] = ledger.replace(MIDDLE_DOT, "|")
     return files
 
 
@@ -185,7 +221,8 @@ def main():
         synchronize(files, args.check)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"Could not refresh portable skills: {error}")
-    print(f"{(len(files) - 1) // len(RESOURCE_FILES)} portable skills from {revision}.")
+    count = sum(path.name == "SKILL.md" for path in files)
+    print(f"{count} portable skills from {revision}.")
 
 
 if __name__ == "__main__":
